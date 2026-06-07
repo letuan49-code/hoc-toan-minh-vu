@@ -1,0 +1,627 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Học Toán Cùng Minh Vũ</title>
+<style>
+:root {
+--primary: #4CAF50;
+--secondary: #FF9800;
+--accent: #2196F3;
+--danger: #f44336;
+--bg: #fdf6e3;
+--text: #2c3e50;
+--white: #ffffff;
+--radius: 24px;
+--shadow: 0 8px 16px rgba(0,0,0,0.1);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { margin: 0; padding: 0; background-color: var(--bg); color: var(--text); overflow-x: hidden; min-height: 100vh; }
+
+    .app-container { max-width: 800px; margin: 0 auto; padding: 20px; min-height: 100vh; display: flex; flex-direction: column; }
+    h1 { text-align: center; color: #2e7d32; font-size: 2rem; margin: 10px 0; text-transform: uppercase; text-shadow: 2px 2px #fff; }
+    h2 { color: var(--accent); margin-bottom: 20px; }
+
+    .card { background: var(--white); border-radius: var(--radius); padding: 25px; box-shadow: var(--shadow); margin-bottom: 20px; text-align: center; transition: 0.3s; }
+    .screen { display: none; width: 100%; animation: slideUp 0.4s ease-out; }
+    .screen.active { display: block; }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+    .btn { border: none; padding: 15px 30px; border-radius: 50px; font-size: 1.1rem; font-weight: bold; cursor: pointer; transition: all 0.2s; margin: 8px; display: inline-block; box-shadow: 0 4px #999; color: white; text-decoration: none; }
+    .btn:active { transform: translateY(4px); box-shadow: 0 0 #666; }
+    .btn-primary { background: var(--primary); }
+    .btn-secondary { background: var(--secondary); }
+    .btn-accent { background: var(--accent); }
+    .btn-danger { background: var(--danger); }
+    .btn-lg { font-size: 1.5rem; padding: 20px 40px; width: 80%; }
+
+    .level-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 15px; margin-top: 20px; }
+    .level-card { background: white; border-radius: 18px; padding: 20px; cursor: pointer; border: 3px solid #eee; transition: 0.3s; }
+    .level-card:hover { border-color: var(--primary); transform: scale(1.05); }
+    .level-card .num { font-size: 1.8rem; font-weight: bold; color: var(--primary); }
+    .level-card .title { font-size: 0.9rem; margin-top: 8px; color: #555; }
+
+    .progress-container { width: 100%; height: 16px; background: #ddd; border-radius: 10px; margin-bottom: 20px; overflow: hidden; }
+    .progress-bar { height: 100%; background: var(--primary); width: 0%; transition: 0.4s; }
+
+    .question-box { font-size: 3.5rem; font-weight: bold; margin: 40px 0; min-height: 150px; display: flex; align-items: center; justify-content: center; flex-direction: column; }
+    .word-problem { font-size: 1.6rem; line-height: 1.6; text-align: left; background: #fff9c4; padding: 25px; border-radius: 20px; border-left: 10px solid #fbc02d; color: #444; }
+
+    /* Vertical Math */
+    .vertical-math { font-family: 'Courier New', Courier, monospace; display: inline-block; text-align: right; font-size: 4rem; position: relative; padding: 0 20px; line-height: 1.2; }
+    .vertical-line { border-top: 5px solid #333; margin-top: 5px; width: 140%; margin-left: -20%; }
+    .operator-left { position: absolute; left: -30px; top: 40px; }
+
+    /* Input Area */
+    .input-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #e0e0e0; padding: 15px; display: flex; gap: 10px; z-index: 1000; box-shadow: 0 -4px 10px rgba(0,0,0,0.1); }
+    #answer-input { flex-grow: 1; padding: 15px; border-radius: 15px; border: 3px solid #ccc; font-size: 1.8rem; text-align: center; outline: none; }
+    #answer-input:focus { border-color: var(--primary); }
+    .btn-enter { padding: 0 40px; font-size: 1.5rem; margin: 0; }
+
+    /* Overlays */
+    .popup { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0); background: white; padding: 40px; border-radius: 30px; box-shadow: 0 0 100px rgba(0,0,0,0.4); z-index: 2000; text-align: center; width: 90%; max-width: 450px; transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+    .popup.active { transform: translate(-50%, -50%) scale(1); }
+    .popup-emoji { font-size: 5rem; margin-bottom: 20px; }
+    .popup-msg { font-size: 1.8rem; font-weight: bold; }
+
+    #fireworks { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3000; }
+
+    /* Stats & History */
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-bottom: 20px; }
+    .stat-card { background: #f0f4f8; padding: 20px; border-radius: 20px; border-bottom: 5px solid var(--accent); }
+    .stat-card h3 { margin: 0; font-size: 1rem; color: #666; }
+    .stat-card p { margin: 10px 0 0 0; font-size: 1.8rem; font-weight: bold; color: var(--accent); }
+    .history-table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+    .history-table th, .history-table td { padding: 12px; border-bottom: 1px solid #eee; text-align: left; }
+
+    .shape-option { background: var(--accent); color: white; padding: 15px 25px; border-radius: 15px; font-size: 1.2rem; cursor: pointer; border: none; margin: 10px; font-weight: bold; box-shadow: 0 4px #1976D2; }
+    .shape-option:active { transform: translateY(2px); box-shadow: 0 2px #1976D2; }
+
+    @media (max-width: 600px) {
+        h1 { font-size: 1.5rem; }
+        .question-box { font-size: 2.5rem; }
+        .vertical-math { font-size: 3rem; }
+        .app-container { padding-bottom: 100px; }
+        .btn-lg { width: 100%; }
+    }
+</style>
+</head>
+<body>
+<canvas id="fireworks"></canvas>
+
+<div class="app-container">
+    <!-- Main Menu -->
+    <div id="screen-home" class="screen active">
+        <h1>🎓 HỌC TOÁN CÙNG MINH VŨ</h1>
+        <div class="card">
+            <div class="stats-grid" id="home-stats"></div>
+            <button class="btn btn-primary btn-lg" onclick="app.showScreen('levels')">BẮT ĐẦU HỌC</button>
+            <div style="margin-top: 10px;">
+                <button class="btn btn-secondary" onclick="app.showScreen('stats')">Thống kê</button>
+                <button class="btn btn-accent" onclick="app.showScreen('history')">Lịch sử</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Levels Selection -->
+    <div id="screen-levels" class="screen">
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+            <button class="btn btn-secondary" onclick="app.showScreen('home')">⬅ Về Trang Chủ</button>
+            <h2>CHỌN BÀI HỌC</h2>
+        </div>
+        <div class="level-grid" id="level-list"></div>
+    </div>
+
+    <!-- Quiz Screen -->
+    <div id="screen-quiz" class="screen">
+        <div class="progress-container"><div id="quiz-progress" class="progress-bar"></div></div>
+        <div style="display: flex; justify-content: space-between; font-weight: bold; font-size: 1.2rem;">
+            <span id="quiz-title"></span>
+            <span id="quiz-count"></span>
+        </div>
+        <div class="card" id="quiz-area"></div>
+        <div id="choice-area" style="display:none; flex-wrap: wrap; justify-content: center; margin-top: 20px;"></div>
+        <div id="quiz-input-bar" class="input-bar">
+            <input type="text" id="answer-input" inputmode="decimal" placeholder="Nhập đáp án..." autocomplete="off">
+            <button class="btn btn-primary btn-enter" onclick="app.check()">GỬI</button>
+        </div>
+    </div>
+
+    <!-- Results Screen -->
+    <div id="screen-result" class="screen">
+        <div class="card">
+            <h2 id="res-status">KẾT QUẢ BÀI LÀM</h2>
+            <div id="superstar" style="display:none; font-size: 2.5rem; color: #ffca28; margin: 20px 0; font-weight: bold;">🏆 SIÊU SAO TOÁN HỌC</div>
+            <div style="font-size: 1.4rem; margin: 20px 0; line-height: 2;">
+                <div>Điểm số: <span id="res-score" style="font-weight: bold; font-size: 2.5rem;"></span></div>
+                <div>Đúng: <span id="res-correct" style="color: green;"></span> | Sai: <span id="res-wrong" style="color: red;"></span></div>
+                <div>Xếp loại: <span id="res-grade" style="color: var(--accent); font-weight: bold;"></span></div>
+            </div>
+            <button class="btn btn-primary btn-lg" onclick="app.showScreen('levels')">LÀM BÀI KHÁC</button>
+        </div>
+    </div>
+
+    <!-- Statistics Screen -->
+    <div id="screen-stats" class="screen">
+        <button class="btn btn-secondary" onclick="app.showScreen('home')">⬅ Trở về</button>
+        <div class="card" id="stats-content"></div>
+    </div>
+
+    <!-- History Screen -->
+    <div id="screen-history" class="screen">
+        <button class="btn btn-secondary" onclick="app.showScreen('home')">⬅ Trở về</button>
+        <div class="card">
+            <div style="overflow-x: auto;">
+                <table class="history-table">
+                    <thead><tr><th>Ngày</th><th>Bài</th><th>Điểm</th><th>Tỉ lệ</th></tr></thead>
+                    <tbody id="history-list"></tbody>
+                </table>
+            </div>
+            <div style="margin-top: 20px;">
+                <button class="btn btn-danger" onclick="app.clearHistory()">Xóa lịch sử</button>
+                <button class="btn btn-accent" onclick="app.exportHistory()">Xuất File</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Notification Popup -->
+<div id="popup" class="popup">
+    <div id="p-emoji" class="popup-emoji"></div>
+    <div id="p-msg" class="popup-msg"></div>
+</div>
+
+<script>
+    class AudioManager {
+        constructor() {
+            this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        play(freqs, type = 'sine', duration = 0.3) {
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = type;
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            
+            freqs.forEach((f, i) => {
+                osc.frequency.setValueAtTime(f, now + (i * 0.1));
+            });
+            
+            gain.gain.setValueAtTime(0.1, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + duration);
+            osc.start();
+            osc.stop(now + duration);
+        }
+        correct() { this.play([523.25, 659.25, 783.99]); } // C-E-G
+        wrong() { this.play([220, 196], 'sawtooth', 0.4); } // A-G
+        success() { this.play([523.25, 659.25, 783.99, 1046.50], 'sine', 0.6); }
+    }
+
+    class StorageManager {
+        constructor() { this.key = 'MINHVU_MATH_DB'; }
+        get() { return JSON.parse(localStorage.getItem(this.key)) || []; }
+        save(data) {
+            const logs = this.get();
+            logs.unshift({ ...data, id: Date.now(), date: new Date().toLocaleString() });
+            localStorage.setItem(this.key, JSON.stringify(logs));
+        }
+        clear() { localStorage.removeItem(this.key); }
+    }
+
+    class StatisticsManager {
+        static calculate(logs) {
+            if (!logs.length) return null;
+            const total = logs.length;
+            const correct = logs.reduce((s, l) => s + l.correct, 0);
+            const wrong = logs.reduce((s, l) => s + l.wrong, 0);
+            const scores = logs.map(l => l.score);
+            return {
+                total,
+                correct,
+                wrong,
+                avg: Math.round((correct / (correct + wrong)) * 100),
+                max: Math.max(...scores),
+                min: Math.min(...scores)
+            };
+        }
+    }
+
+    class FireworksManager {
+        constructor() {
+            this.canvas = document.getElementById('fireworks');
+            this.ctx = this.canvas.getContext('2d');
+            this.particles = [];
+            window.addEventListener('resize', () => this.resize());
+            this.resize();
+        }
+        resize() {
+            this.canvas.width = window.innerWidth;
+            this.canvas.height = window.innerHeight;
+        }
+        fire() {
+            for(let i=0; i<150; i++) {
+                this.particles.push({
+                    x: this.canvas.width/2,
+                    y: this.canvas.height/2,
+                    vx: (Math.random()-0.5)*15,
+                    vy: (Math.random()-0.5)*15,
+                    size: Math.random()*5+2,
+                    color: `hsl(${Math.random()*360}, 100%, 50%)`,
+                    alpha: 1
+                });
+            }
+            this.animate();
+        }
+        animate() {
+            this.ctx.clearRect(0,0,this.canvas.width, this.canvas.height);
+            for(let i=this.particles.length-1; i>=0; i--) {
+                const p = this.particles[i];
+                p.x += p.vx; p.y += p.vy; p.vy += 0.2; p.alpha -= 0.01;
+                if (p.alpha <= 0) { this.particles.splice(i,1); continue; }
+                this.ctx.globalAlpha = p.alpha;
+                this.ctx.fillStyle = p.color;
+                this.ctx.beginPath();
+                this.ctx.arc(p.x, p.y, p.size, 0, Math.PI*2);
+                this.ctx.fill();
+            }
+            if(this.particles.length > 0) requestAnimationFrame(() => this.animate());
+        }
+    }
+
+    class QuestionGenerator {
+        static rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+        
+        static gen(level) {
+            switch(level) {
+                case 1: return this.l1();
+                case 2: return this.l2();
+                case 3: return this.l3();
+                case 4: return this.l4();
+                case 5: return this.l5();
+                case 6: return this.l6();
+                case 7: return this.l7();
+                case 8: return this.l8();
+                case 9: return this.l9();
+                case 10: return this.l10();
+                case 11: return this.l11();
+                case 12: return this.l12();
+            }
+        }
+
+        static l1() {
+            if (Math.random() > 0.5) {
+                let a = this.rand(2, 9), b = this.rand(11-a, 19-a);
+                return { q: `${a} + ${b} = ?`, a: (a+b).toString() };
+            } else {
+                let a = this.rand(11, 20), b = this.rand(1, a-1);
+                return { q: `${a} - ${b} = ?`, a: (a-b).toString() };
+            }
+        }
+
+        static l2() {
+            let a = this.rand(10, 15), b = this.rand(2, 5), c = this.rand(1, 8);
+            return Math.random() > 0.5 ? 
+                { q: `${a} - ${b} + ${c} = ?`, a: (a-b+c).toString() } :
+                { q: `${a} + ${b} - ${c} = ?`, a: (a+b-c).toString() };
+        }
+
+        static l3() {
+            let a = this.rand(11, 69), b = this.rand(10 - (a%10), 90-a);
+            return { 
+                type: 'html', 
+                q: `<div class="vertical-math"><span class="operator-left">+</span><div>${a}</div><div>${b}</div><div class="vertical-line"></div></div>`, 
+                a: (a+b).toString() 
+            };
+        }
+
+        static l4() {
+            const modes = [
+                () => { let n = this.rand(1, 8)*10, u = this.rand(1, 9); return { q: `${n+u} + ${10-u} = ?`, a: (n+10).toString() }; },
+                () => { let n = this.rand(2, 9)*10; return { q: `${n} - 10 = ?`, a: (n-10).toString() }; },
+                () => { let n = this.rand(2, 10); return { q: `${n} + ${n} = ?`, a: (n*2).toString() }; }
+            ];
+            return modes[this.rand(0, 2)]();
+        }
+
+        static l5() {
+            let a = this.rand(1, 99), b = Math.random() > 0.8 ? a : this.rand(1, 99);
+            let ans = a > b ? '>' : (a < b ? '<' : '=');
+            return { q: `${a} □ ${b}`, a: ans, placeholder: '< > =' };
+        }
+
+        static l6() {
+            const modes = [
+                () => { let a = this.rand(1, 10); return { q: `${a} < □ < ${a+2}`, a: (a+1).toString() }; },
+                () => { let a = this.rand(5, 15), b = this.rand(1, 10); return { q: `${a} + □ = ${a+b}`, a: b.toString() }; },
+                () => { let a = this.rand(5, 15), b = this.rand(1, 5); return { q: `□ - ${b} = ${a}`, a: (a+b).toString() }; }
+            ];
+            return modes[this.rand(0, 2)]();
+        }
+
+        static l7() {
+            let nums = []; while(nums.length < 4) { let n = this.rand(1, 99); if(!nums.includes(n)) nums.push(n); }
+            let asc = Math.random() > 0.5;
+            let ans = [...nums].sort((a,b) => asc ? a - b : b - a).join(',');
+            return { q: `Sắp xếp ${asc ? 'Bé -> Lớn' : 'Lớn -> Bé'}:<br>${nums.join(', ')}`, a: ans, placeholder: 'Dùng dấu phẩy ,' };
+        }
+
+        static l8() {
+            let nums = []; while(nums.length < 4) { let n = this.rand(1, 99); if(!nums.includes(n)) nums.push(n); }
+            let max = Math.random() > 0.5;
+            return { q: `Số ${max ? 'LỚN NHẤT' : 'BÉ NHẤT'} là:<br>${nums.join(', ')}`, a: (max ? Math.max(...nums) : Math.min(...nums)).toString() };
+        }
+
+        static l9() {
+            const templates = [
+                { t: (a,b) => `Cả tổ có ${a+b} bạn. Trong đó có ${a} bạn nữ. Hỏi có bao nhiêu bạn nam?`, a: (a,b) => b },
+                { t: (a,b) => `Vũ có ${a} cái kẹo. Phúc nhiều hơn Vũ ${b} cái. Hỏi Phúc có bao nhiêu cái kẹo?`, a: (a,b) => a+b },
+                { t: (a,b) => `Lâm có ${a+b} viên bi. Lâm cho Hùng ${b} viên. Hỏi Lâm còn lại bao nhiêu viên?`, a: (a,b) => a },
+                { t: (a,b) => `Gà mái đẻ mỗi ngày 1 quả trứng. Hỏi 1 tuần đẻ được bao nhiêu quả?`, a: (a,b) => 7 }
+            ];
+            let item = templates[this.rand(0, templates.length - 1)];
+            let a = this.rand(5, 12), b = this.rand(2, 6);
+            return { type: 'html', q: `<div class="word-problem">${item.t(a,b)}</div>`, a: item.a(a,b).toString() };
+        }
+
+        static l10() {
+            let n = this.rand(11, 99), tens = Math.floor(n/10), units = n%10;
+            return { q: `${n} gồm:<br>□ chục và □ đơn vị`, a: `${tens},${units}`, placeholder: 'Ví dụ: 3,8' };
+        }
+
+        static l11() {
+            let a = this.rand(1, 10), b = a + this.rand(3, 5);
+            let res = []; for(let i=a+1; i<b; i++) res.push(i);
+            return { q: `Liệt kê các số lớn hơn ${a} và nhỏ hơn ${b}:`, a: res.join(','), placeholder: 'Ví dụ: 3,4,5' };
+        }
+
+        static l12() {
+            const shapes = [
+                { n: 'Hình vuông', s: '<rect x="50" y="50" width="100" height="100" fill="#4CAF50" stroke="#000" stroke-width="2"/>' },
+                { n: 'Hình tròn', s: '<circle cx="100" cy="100" r="60" fill="#2196F3" stroke="#000" stroke-width="2"/>' },
+                { n: 'Hình tam giác', s: '<polygon points="100,40 160,160 40,160" fill="#FFEB3B" stroke="#000" stroke-width="2"/>' },
+                { n: 'Hình chữ nhật', s: '<rect x="30" y="60" width="140" height="80" fill="#E91E63" stroke="#000" stroke-width="2"/>' },
+                { n: 'Hình thoi', s: '<polygon points="100,30 160,100 100,170 40,100" fill="#9C27B0" stroke="#000" stroke-width="2"/>' }
+            ];
+            let target = shapes[this.rand(0, shapes.length - 1)];
+            let options = shapes.map(s => s.n).sort(() => 0.5 - Math.random());
+            return { 
+                type: 'choice', 
+                q: `<svg width="200" height="200" viewBox="0 0 200 200">${target.s}</svg><p>Đây là hình gì?</p>`, 
+                a: target.n, 
+                options 
+            };
+        }
+    }
+
+    class UIManager {
+        constructor(app) {
+            this.app = app;
+            this.init();
+        }
+
+        init() {
+            const levels = [
+                "Cộng trừ phạm vi 20", "Phép tính kết hợp", "Cộng dọc có nhớ", 
+                "Tính nhẩm tròn chục", "So sánh số", "Điền số thích hợp",
+                "Sắp xếp số", "Tìm lớn nhất - nhỏ nhất", "Toán có lời văn",
+                "Hàng chục đơn vị", "Liệt kê số", "Hình học"
+            ];
+            const list = document.getElementById('level-list');
+            levels.forEach((name, i) => {
+                const card = document.createElement('div');
+                card.className = 'level-card';
+                card.onclick = () => this.app.start(i + 1);
+                card.innerHTML = `<div class="num">${i+1}</div><div class="title">${name}</div>`;
+                list.appendChild(card);
+            });
+
+            document.getElementById('answer-input').onkeypress = (e) => {
+                if (e.key === 'Enter') this.app.check();
+            };
+        }
+
+        render(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(`screen-${screenId}`).classList.add('active');
+            window.scrollTo(0,0);
+        }
+
+        updateHome(stats) {
+            const home = document.getElementById('home-stats');
+            if (!stats) {
+                home.innerHTML = `<p style="grid-column:1/3">Chào Vũ! Hãy bắt đầu bài học đầu tiên nào!</p>`;
+                return;
+            }
+            home.innerHTML = `
+                <div class="stat-card"><h3>Tổng bài học</h3><p>${stats.total}</p></div>
+                <div class="stat-card"><h3>Tỉ lệ đúng</h3><p>${stats.avg}%</p></div>
+            `;
+        }
+
+        showFeedback(correct) {
+            const popup = document.getElementById('popup');
+            document.getElementById('p-emoji').innerText = correct ? '🎉' : '❤️';
+            document.getElementById('p-msg').innerText = correct ? 'Minh Vũ Thật Giỏi!' : 'Không sao, Vũ cố gắng lên nhé!';
+            popup.classList.add('active');
+            setTimeout(() => popup.classList.remove('active'), 1500);
+        }
+    }
+
+    class AppState {
+        constructor() {
+            this.storage = new StorageManager();
+            this.audio = new AudioManager();
+            this.fw = new FireworksManager();
+            this.ui = new UIManager(this);
+            
+            this.currentLevel = 0;
+            this.questions = [];
+            this.index = 0;
+            this.correct = 0;
+            this.wrong = 0;
+            
+            this.showScreen('home');
+        }
+
+        showScreen(id) {
+            if (id === 'home') this.ui.updateHome(StatisticsManager.calculate(this.storage.get()));
+            if (id === 'history') this.renderHistory();
+            if (id === 'stats') this.renderFullStats();
+            this.ui.render(id);
+        }
+
+        start(level) {
+            this.currentLevel = level;
+            this.questions = [];
+            for(let i=0; i<10; i++) this.questions.push(QuestionGenerator.gen(level));
+            this.index = 0;
+            this.correct = 0;
+            this.wrong = 0;
+            this.showScreen('quiz');
+            this.loadQuestion();
+        }
+
+        loadQuestion() {
+            const q = this.questions[this.index];
+            const area = document.getElementById('quiz-area');
+            const choices = document.getElementById('choice-area');
+            const inputBar = document.getElementById('quiz-input-bar');
+            const input = document.getElementById('answer-input');
+
+            document.getElementById('quiz-title').innerText = `Cấp độ ${this.currentLevel}`;
+            document.getElementById('quiz-count').innerText = `Câu ${this.index + 1}/10`;
+            document.getElementById('quiz-progress').style.width = `${(this.index / 10) * 100}%`;
+
+            input.value = '';
+            input.placeholder = q.placeholder || "Nhập đáp án...";
+
+            if (q.type === 'choice') {
+                area.innerHTML = q.q;
+                inputBar.style.display = 'none';
+                choices.style.display = 'flex';
+                choices.innerHTML = '';
+                q.options.forEach(opt => {
+                    const b = document.createElement('button');
+                    b.className = 'shape-option';
+                    b.innerText = opt;
+                    b.onclick = () => this.check(opt);
+                    choices.appendChild(b);
+                });
+            } else {
+                area.innerHTML = q.type === 'html' ? q.q : `<div class="question-box">${q.q}</div>`;
+                inputBar.style.display = 'flex';
+                choices.style.display = 'none';
+                setTimeout(() => input.focus(), 100);
+            }
+        }
+
+        check(choice = null) {
+            const q = this.questions[this.index];
+            let userVal = choice || document.getElementById('answer-input').value.trim();
+            if (userVal === "") return;
+
+            const isCorrect = userVal.toLowerCase().replace(/\s/g, '') === q.a.toLowerCase().replace(/\s/g, '');
+            
+            if (isCorrect) {
+                this.correct++;
+                this.audio.correct();
+            } else {
+                this.wrong++;
+                this.audio.wrong();
+            }
+
+            this.ui.showFeedback(isCorrect);
+            
+            setTimeout(() => {
+                this.index++;
+                if (this.index < 10) this.loadQuestion();
+                else this.finish();
+            }, 1600);
+        }
+
+        finish() {
+            const score = this.correct;
+            const percent = (score / 10) * 100;
+            let grade = "";
+            if (score === 10) grade = "Xuất sắc";
+            else if (score >= 8) grade = "Rất tốt";
+            else if (score >= 6) grade = "Tốt";
+            else if (score === 5) grade = "Cần cố gắng";
+            else grade = "Ôn tập thêm";
+
+            this.storage.save({ level: this.currentLevel, score, correct: this.correct, wrong: this.wrong, percent });
+
+            document.getElementById('res-score').innerText = `${score}/10`;
+            document.getElementById('res-correct').innerText = this.correct;
+            document.getElementById('res-wrong').innerText = this.wrong;
+            document.getElementById('res-grade').innerText = grade;
+            
+            const ss = document.getElementById('superstar');
+            if (score === 10) {
+                ss.style.display = 'block';
+                this.fw.fire();
+                this.audio.success();
+            } else {
+                ss.style.display = 'none';
+            }
+
+            this.showScreen('result');
+        }
+
+        renderHistory() {
+            const logs = this.storage.get();
+            const body = document.getElementById('history-list');
+            body.innerHTML = logs.map(l => `
+                <tr>
+                    <td>${l.date}</td>
+                    <td>Bài ${l.level}</td>
+                    <td>${l.score}/10</td>
+                    <td>${l.percent}%</td>
+                </tr>
+            `).join('');
+        }
+
+        renderFullStats() {
+            const s = StatisticsManager.calculate(this.storage.get());
+            const content = document.getElementById('stats-content');
+            if (!s) { content.innerHTML = '<p>Chưa có dữ liệu học tập.</p>'; return; }
+            content.innerHTML = `
+                <h2>THỐNG KÊ CHI TIẾT</h2>
+                <div class="stats-grid">
+                    <div class="stat-card"><h3>Số bài đã làm</h3><p>${s.total}</p></div>
+                    <div class="stat-card"><h3>Tỉ lệ đúng</h3><p>${s.avg}%</p></div>
+                    <div class="stat-card"><h3>Tổng số câu đúng</h3><p>${s.correct}</p></div>
+                    <div class="stat-card"><h3>Tổng số câu sai</h3><p>${s.wrong}</p></div>
+                    <div class="stat-card"><h3>Điểm cao nhất</h3><p>${s.max}</p></div>
+                    <div class="stat-card"><h3>Điểm thấp nhất</h3><p>${s.min}</p></div>
+                </div>
+            `;
+        }
+
+        clearHistory() {
+            if(confirm("Bạn có chắc muốn xóa hết lịch sử không?")) {
+                this.storage.clear();
+                this.showScreen('home');
+            }
+        }
+
+        exportHistory() {
+            const logs = this.storage.get();
+            const blob = new Blob([JSON.stringify(logs, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'LichSu_MinhVu.json';
+            a.click();
+        }
+    }
+
+    const app = new AppState();
+</script>
+</body>
+</html>
+</html>
